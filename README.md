@@ -170,6 +170,26 @@ Final training output and loader default:
 /mnt/afs/mogo_base/datasets/MotionMillion/kimodo273_from_motionstreamer272_smplx22_target_grounded_v2
 ```
 
+The completed 2026-08-15 run contains 1,729,116 valid motions and
+261,331,969 frames. Sixteen deterministically invalid source arrays were
+excluded (four non-finite files and twelve empty `[0,272]` files); no failure
+on a valid finite input remains unresolved. The official 60--300-frame split
+contains 700,903 train, 43,291 validation, and 131,819 test motions.
+
+Full-run QA passed:
+
+- 1,024 raw clips independently recomputed from source 272 with exactly zero
+  saved-versus-recomputed elementwise error;
+- 1,024 final clips independently regrounded with exact array equality;
+- full-corpus floor error and protected-channel error are both exactly zero;
+- 6,784 clips replayed through official Kimodo inverse/FK, with maximum
+  constant-shift FK error `2.38e-7 m`;
+- 16 source-stratified and numeric-outlier GIFs rendered with zero missing.
+
+The complete Chinese handoff, including absolute paths, rejected-source
+adjudication, extrema analysis, loader smoke results, and visual conclusions,
+is in [`FULL_CONVERSION_REPORT_ZH.md`](FULL_CONVERSION_REPORT_ZH.md).
+
 Default `stats/Mean.npy` and `stats/Std.npy` use the official
 `t2m_60_300/train.txt` scope. Statistics over every physical motion are also
 saved under `stats/all_physical/`.
@@ -220,13 +240,13 @@ raw conversion and a grounded invariant audit on the final corpus:
 PYTHONPATH=. /root/miniconda3/envs/mogo/bin/python \
   -m motionmillion272_to_kimodo273.semantic_audit \
   --num-shards 128 \
-  --samples-per-shard 3 \
+  --samples-per-shard 8 \
   --write-json /mnt/afs/UMO_debug/eval_runs/motionmillion272_to_kimodo273_full_semantic_audit.json
 
 PYTHONPATH=. /root/miniconda3/envs/mogo/bin/python \
   -m motionmillion272_to_kimodo273.ground_semantic_audit \
   --num-shards 128 \
-  --samples-per-shard 3 \
+  --samples-per-shard 8 \
   --write-json /mnt/afs/UMO_debug/eval_runs/motionmillion272_to_kimodo273_grounded_full_semantic_audit.json
 
 PYTHONPATH=. /root/miniconda3/envs/mogo/bin/python \
@@ -237,6 +257,18 @@ The final visual audit renders all 12 cross-source prototype anchors plus the
 largest per-clip numeric candidates from the full aggregate. Every GIF shows
 the true `Y=0` ground, world XYZ axes, trajectories, and facing/heading, with
 each representation decoded by its own rules.
+
+Completed visual artifacts:
+
+```text
+/mnt/afs/UMO_debug/eval_runs/motionmillion272_to_kimodo273_final_visual_qa
+```
+
+This directory also contains contact sheets and the official Kimodo
+SMPLX22 identity-FK neutral rest-pose image. Numeric extrema are retained in
+the exhaustive corpus and reported rather than silently filtered; the largest
+examples were traced back to the same high-altitude, long-trajectory, or
+teleport behavior in the source 272 arrays.
 
 ## Regression anchor
 
